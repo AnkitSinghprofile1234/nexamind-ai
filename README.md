@@ -1,43 +1,200 @@
-# NexaMind AI (LangChain + Gemini + Pinecone)
+# NexaMind AI – Intelligent EdTech Platform
 
-Notes upload karo, unse sawal pucho (RAG) aur quiz banao.
+An AI-powered learning platform that transforms documents and learning resources into interactive knowledge experiences using Retrieval-Augmented Generation (RAG), Google Gemini, and Pinecone.
 
-## Flow
-Upload: file -> text (OCR agar zaroorat ho) -> chunks -> Gemini embeddings -> Pinecone
-Chat: sawal -> query rewrite -> Pinecone search -> Gemini jawab
+NexaMind AI enables users to upload learning materials, ask context-aware questions, generate quizzes, and explore information through an intelligent interface.
 
-## Zaroorat
-- Node.js 20 ya naya (latest LTS best)
-- MongoDB Atlas connection string
-- Gemini API key: https://aistudio.google.com/apikey
-- Pinecone API key: https://app.pinecone.io
+## Key Features
 
-## 1. Pinecone index (ek baar)
-Name `nexamind`, type Dense, dimension `768`, metric `cosine`, Serverless.
-Custom/manual configuration chuno (integrated embedding model nahi).
+- **AI-Powered Document Q&A:** Ask questions and receive context-aware answers based on uploaded documents.
+- **Retrieval-Augmented Generation (RAG):** Process documents into chunks, generate embeddings, and retrieve relevant context using Pinecone.
+- **Intelligent Chat:** Interact with an AI assistant for document-based learning and information retrieval.
+- **Automated Quiz Generation:** Generate quizzes to support learning and knowledge assessment.
+- **Document Management:** Upload, manage, and organize learning documents.
+- **Knowledge Graph:** Explore relationships between information through graph-based visualization.
+- **User Authentication:** Secure user registration, login, and protected application routes.
+- **Learning Dashboard:** Access learning activities and platform insights through a centralized interface.
 
-## 2. Env file
-    cd server
-    cp .env.example .env        # Windows: copy .env.example .env
-`.env` me MONGO_URI, JWT_SECRET, GEMINI_API_KEY, PINECONE_API_KEY bharo.
+## Technology Stack
 
-## 3. Backend (terminal 1)
-    cd server
-    npm install
-    npm run check    # Gemini + Pinecone setup verify
-    npm run dev      # http://localhost:5000
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, Vite, JavaScript |
+| UI | Material UI, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| AI Integration | Google Gemini |
+| RAG Framework | LangChain |
+| Vector Database | Pinecone |
+| Authentication | JWT, bcryptjs |
+| Document Processing | PDF parsing, Mammoth, Tesseract.js |
+| Deployment | Railway, Vercel |
 
-## 4. Frontend (terminal 2)
-    cd client
-    npm install
-    npm run dev      # http://localhost:3000
+## System Architecture
 
-## Extra
-- `npm test` nahi, offline test: `node tests/rag.mock.test.js` (server folder)
-- Purane MongoDB documents Pinecone me daalne ke liye: `npm run reindex` (sirf ek baar)
-- Scanned PDF OCR ke liye GraphicsMagick aur Ghostscript install hone chahiye
+### Document Processing Pipeline
 
-## Deploy (Railway, single service)
-GitHub par push karo, Railway me repo connect karo, `server/.env` wale variables add karo
-(NODE_ENV=production). Build/start `railway.toml` se chalega.
-Frontend alag host karo to `VITE_API_URL` = backend URL set karo, backend me `CLIENT_URL` = frontend URL.
+1. User uploads a document.
+2. Backend extracts text from the uploaded content.
+3. Extracted text is divided into smaller chunks.
+4. Gemini generates vector embeddings.
+5. Embeddings are stored in Pinecone for semantic retrieval.
+
+### RAG-Based Question Answering
+
+1. User submits a question.
+2. The system processes and prepares the query.
+3. Relevant document chunks are retrieved from Pinecone.
+4. Retrieved context is passed to Google Gemini.
+5. Gemini generates a context-aware response.
+
+## Project Structure
+
+```text
+nexamind-ai/
+│
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── api/
+│       ├── assets/
+│       ├── components/
+│       ├── contexts/
+│       ├── layouts/
+│       ├── pages/
+│       ├── App.jsx
+│       └── main.jsx
+│
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── scripts/
+│   ├── services/
+│   ├── tests/
+│   └── server.js
+│
+├── .gitignore
+├── package.json
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20 or later
+- MongoDB Atlas account
+- Google Gemini API key
+- Pinecone account and API key
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/AnkitSinghprofile1234/nexamind-ai.git
+
+cd nexamind-ai
+```
+
+### 2. Configure Backend Environment
+
+```bash
+cd server
+
+npm install
+
+cp .env.example .env
+```
+
+Configure the following environment variables in `server/.env`:
+
+```env
+PORT=5000
+NODE_ENV=development
+
+MONGO_URI=your_mongodb_connection_string
+
+JWT_SECRET=your_secure_jwt_secret
+
+GEMINI_API_KEY=your_gemini_api_key
+
+GEMINI_CHAT_MODEL=gemini-3.6-flash
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+
+EMBEDDING_DIMENSION=768
+
+PINECONE_API_KEY=your_pinecone_api_key
+PINECONE_INDEX_NAME=nexamind
+```
+
+Create a Dense Pinecone index with:
+- Dimension: 768
+- Metric: cosine
+- Deployment: Serverless
+
+Ensure the embedding model and index dimensions match.
+
+### 3. Start the Backend
+
+```bash
+npm run check
+npm run dev
+```
+
+Backend runs at:
+
+`http://localhost:5000`
+
+### 4. Configure and Start Frontend
+
+Open another terminal:
+
+```bash
+cd client
+
+npm install
+
+npm run dev
+```
+
+Frontend runs at:
+
+`http://localhost:3000`
+
+## Testing
+
+Run the offline RAG mock test from the server directory:
+
+```bash
+node tests/rag.mock.test.js
+```
+
+## Deployment
+
+The project includes Railway configuration for backend deployment.
+
+For deployment:
+
+1. Connect the GitHub repository to Railway.
+2. Configure the required backend environment variables.
+3. Set `NODE_ENV=production`.
+4. Use the provided Railway configuration.
+5. If hosting the frontend separately, configure `VITE_API_URL` and backend `CLIENT_URL`.
+
+## Environment & Security
+
+- Never commit API keys, database credentials, or JWT secrets.
+- Keep environment variables in local `.env` files.
+- Use `.env.example` as a configuration reference.
+
+## Author
+
+**Ankit Singh**
+
+GitHub: [AnkitSinghprofile1234](https://github.com/AnkitSinghprofile1234)
+
+---
+
+*Building intelligent and scalable learning experiences with Generative AI and modern web technologies.*
